@@ -168,6 +168,11 @@ echo -e "\e[1;35m\n[ STAGE 1: DEFAULT BASELINE ]\e[0m"
 echo "GKE COS nodes comply with CIS Level 1 out of the box, with 0 failed checks."
 print_summary "$RAW_BASELINE" "$LOADED_L1" "CIS Level 1"
 
+if kubectl get daemonset cos-cis-enforcer -n kube-system >/dev/null 2>&1; then
+  echo -e "\e[1;31mERROR: cos-cis-enforcer DaemonSet already exists. Run ./reset.sh before rerunning the demo.\e[0m"
+  exit 1
+fi
+
 read -p $'\e[1;32mPress [ENTER] to deploy the CIS Level 2 Enforcer DaemonSet...\e[0m'
 
 echo -e "\e[1;34m[6/7] Applying the CIS Level 2 Enforcer DaemonSet...\e[0m"
