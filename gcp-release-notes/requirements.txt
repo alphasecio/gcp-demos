@@ -1,5 +1,5 @@
-google-genai==1.61.0
-resend==2.21.0
-python-dateutil
-beautifulsoup4
-feedparser
+google-genai==2.32.0
+resend==2.50.0
+python-dateutil==3.0.0
+beautifulsoup4==4.15.0
+feedparser==6.0.14
