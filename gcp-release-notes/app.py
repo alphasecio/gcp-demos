@@ -72,13 +72,18 @@ def fetch_recent_entries(since_hours: int) -> list[dict]:
     return entries
 
 
+def clean_text(element) -> str:
+    """Element text with whitespace collapsed, so inline links don't add or remove spaces."""
+    return " ".join(element.get_text().split())
+
+
 def extract_sections(content_html: str) -> list[dict]:
-    """Return Feature and Announcement notes per product, including paragraph and list content."""
+    """Return Feature and Announcement paragraphs per product."""
     soup = BeautifulSoup(content_html, "html.parser")
     sections = []
 
     for h2 in soup.find_all("h2", class_="release-note-product-title"):
-        product = h2.get_text(" ", strip=True)
+        product = clean_text(h2)
         category = None
         details = {c: [] for c in CATEGORIES}
 
@@ -89,9 +94,7 @@ def extract_sections(content_html: str) -> list[dict]:
                 heading = sib.get_text(strip=True)
                 category = heading if heading in CATEGORIES else None
             elif category and sib.name == "p":
-                details[category].append(sib.get_text(" ", strip=True))
-            elif category and sib.name in ("ul", "ol"):
-                details[category] += [li.get_text(" ", strip=True) for li in sib.find_all("li", recursive=False)]
+                details[category].append(clean_text(sib))
 
         for cat in CATEGORIES:
             items = [d for d in details[cat] if d]
@@ -106,15 +109,17 @@ def summarize_with_gemini(api_key: str, sections: list[dict]) -> list[dict]:
         f"Product: {s['product']}\n{s['category']}:\n" + "\n".join(f"- {d}" for d in s["details"])
         for s in sorted(sections, key=lambda s: s["product"])
     )
-    response = genai.Client(api_key=api_key).models.generate_content(
-        model=GEMINI_MODEL,
-        contents=PROMPT + notes,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_json_schema=SUMMARY_SCHEMA,
-            thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
-        ),
-    )
+    # Keep a reference for the whole call: google-genai closes its HTTP client when the Client is collected.
+    with genai.Client(api_key=api_key) as client:
+        response = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=PROMPT + notes,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_json_schema=SUMMARY_SCHEMA,
+                thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
+            ),
+        )
     data = json.loads(response.text or "")
     products = []
     for p in data.get("products", []):
@@ -133,12 +138,15 @@ def unsummarized(sections: list[dict]) -> list[dict]:
     grouped: dict[str, list[str]] = {}
     for s in sorted(sections, key=lambda s: s["product"]):
         grouped.setdefault(s["product"], []).extend(s["details"])
-    return [{"product": product, "bullets": bullets} for product, bullets in grouped.items()]
+    return [{"product": product, "bullets": list(dict.fromkeys(bullets))} for product, bullets in grouped.items()]
 
 
-def render(products: list[dict], link: str | None) -> tuple[str, str]:
+def render(products: list[dict], link: str | None, notice: str | None = None) -> tuple[str, str]:
     """Build the HTML and plain-text bodies, escaping all feed and model text."""
     html_parts, text_parts = [], []
+    if notice:
+        html_parts.append(f"<p><em>{html.escape(notice)}</em></p>")
+        text_parts.append(notice + "\n")
     if link and link.startswith("https://"):
         html_parts.append(f'<p><a href="{html.escape(link, quote=True)}">GCP Release Notes Summary</a></p>')
         text_parts.append(f"GCP Release Notes Summary: {link}\n")
@@ -177,14 +185,17 @@ def main() -> None:
         send_email(config, subject, f"<p>{message}</p>", message)
         return
 
+    notice = None
     try:
         products = summarize_with_gemini(config["GOOGLE_API_KEY"], sections)
     except Exception as e:
         print(f"Gemini summary failed ({type(e).__name__}: {e}); sending the notes unsummarized.")
         products = unsummarized(sections)
+        notice = f"Gemini summary unavailable ({type(e).__name__}); showing the release notes as published."
+        subject += " (unsummarized)"
 
-    link = next((e["link"] for e in entries if isinstance(e.get("link"), str)), None)
-    html_body, text_body = render(products, link)
+    link = next((entry["link"] for entry in entries if isinstance(entry.get("link"), str)), None)
+    html_body, text_body = render(products, link, notice)
     send_email(config, subject, html_body, text_body)
 
 
