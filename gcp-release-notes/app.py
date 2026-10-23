@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 FEED_URL = os.getenv("GCP_RELEASE_FEED_URL", "https://cloud.google.com/feeds/gcp-release-notes.xml")
 LOOKBACK_HOURS = int(os.getenv("LOOKBACK_HOURS", "24"))
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 RESEND_API_KEY = os.getenv("RESEND_API_KEY")
 EMAIL_FROM = os.getenv("EMAIL_FROM")
 EMAIL_TO = os.getenv("EMAIL_TO")
