@@ -52,22 +52,13 @@ Point your domain's A record to the global static IP assigned to the Ingress.
 ### 3. Enable IAP
 
 To enable Identity-Aware Proxy (IAP) protection:
-* **Firewall Rule**: Allow IAP to reach your HTTPS load balancer by creating an ingress firewall rule:
-  ```
-  gcloud compute firewall-rules create allow-iap-traffic \
-    --direction=INGRESS \
-    --action=ALLOW \
-    --rules=tcp:443 \
-    --source-ranges=35.235.240.0/20 \
-    --target-tags=iap-protected
-  ```
 * **Enable IAP**: Go to `Security` > `Identity-Aware Proxy` in the Console, locate your backend service and toggle IAP to `ON`.
 
-* **Grant Access**: Grant the `IAP-Secured Web App User` role (`roles/iap.webAppUser`) to authorized users:
+* **Grant Access**: Grant the `IAP-Secured Web App User` role (`roles/iap.httpsResourceAccessor`) to authorized users:
   ```
   gcloud projects add-iam-policy-binding PROJECT_ID \
     --member="user:USER@DOMAIN.com" \
-    --role="roles/iap.webAppUser"`
+    --role="roles/iap.httpsResourceAccessor"
   ```  
 
 ## 🌐 Accessing the App

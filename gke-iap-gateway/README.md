@@ -60,29 +60,18 @@ Point your domain's A record to the global static IP printed by the setup script
 ### 4. Enable IAP
 
 To enable Identity-Aware Proxy (IAP) protection:
-* **Firewall Rule**: Allow IAP to reach your HTTPS load balancer by creating an ingress firewall rule:
-  ```
-  gcloud compute firewall-rules create allow-iap-traffic \
-    --direction=INGRESS \
-    --action=ALLOW \
-    --rules=tcp:443 \
-    --source-ranges=35.235.240.0/20 \
-    --target-tags=iap-protected
-  ```
 * **Enable IAP**: Go to `Security` > `Identity-Aware Proxy` in the Console, locate the two backend services and toggle IAP to `ON`.
 
-* **Grant Access**: Grant the `IAP-Secured Web App User` role (`roles/iap.webAppUser`) to authorized users:
+* **Grant Access**: Grant the `IAP-Secured Web App User` role (`roles/iap.httpsResourceAccessor`) to authorized users:
   ```
   gcloud projects add-iam-policy-binding PROJECT_ID \
     --member="user:USER@DOMAIN.com" \
-    --role="roles/iap.webAppUser"`
+    --role="roles/iap.httpsResourceAccessor"
   ```  
 
 ## 🌐 Accessing the Apps
 
 Once DNS is propagated and IAP access is granted, navigate to your domain in a browser, and provide your consent. The traffic will be routed either to App 1 or App 2, each served via a separate Nginx pod and namespace. 
-
-ℹ️ IAP seems to maintain session affinity, so the apps aren't being served 50:50 per request, but rather per user session.
 
 ## 🧼 Teardown
 

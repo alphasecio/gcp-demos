@@ -2,7 +2,7 @@
 set -e
 
 # Set required variables
-ZONE = "YOUR_ZONE"
+ZONE="YOUR_ZONE"
 
 # Delete the Ingress resource
 kubectl delete -f ingress.yaml
