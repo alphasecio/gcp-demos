@@ -13,12 +13,6 @@ This repo demonstrates how to deploy two Nginx web applications to a Google Kube
 ### [gke-iap-ingress](https://github.com/alphasecio/gcp-demos/tree/main/gke-iap-ingress)
 This repo demonstrates how to deploy a multi-route Nginx web application to a Google Kubernetes Engine (GKE) cluster using Ingress, TLS, and Identity-Aware Proxy (IAP).
 
-### [run-iap-auth](https://github.com/alphasecio/gcp-demos/tree/main/run-iap-auth)
-A simple Flask app to debug Google Cloud Identity-Aware Proxy (IAP) authentication headers and JWT tokens. It displays IAP headers, JWT claims, environment variables, and request info in a clean HTML page.
-
-### [run-iap-hello](https://github.com/alphasecio/gcp-demos/tree/main/run-iap-hello)
-A Flask app that verifies Google Cloud IAP authentication and displays user info in a friendly web page.
-
 ### [wif-aws-gcp](https://github.com/alphasecio/gcp-demos/tree/main/wif-aws-gcp)
 TODO
 
