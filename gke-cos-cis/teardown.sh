@@ -2,7 +2,7 @@
 
 set -e
 
-REGION="asia-southeast1"
+REGION="us-central1"
 ZONE="${REGION}-a"
 CLUSTER_NAME="cos-cis-cluster"
 NETWORK="cos-cis-net"

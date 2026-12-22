@@ -3,7 +3,7 @@
 set -e
 
 CLUSTER_NAME="cos-cis-cluster"
-ZONE="asia-southeast1-a"
+ZONE="us-central1-a"
 
 echo -e "\e[1;33m[1/2] Fetching current Cloud Shell IP...\e[0m"
 CURRENT_IP=$(curl -s ifconfig.me)

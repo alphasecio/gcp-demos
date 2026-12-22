@@ -2,7 +2,7 @@
 
 set -e
 
-ZONE="asia-southeast1-a"
+ZONE="us-central1-a"
 CLUSTER_NAME="cos-cis-cluster"
 
 echo -e "\e[1;34m=============================================================\e[0m"
